@@ -1,0 +1,37 @@
+@layer utilities {
+  .underline-hover {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 0px;
+    cursor: pointer;
+    transition: color 0.3s ease-in-out; /* 텍스트 색상 전환도 부드럽게 */
+  }
+
+  .underline-hover:hover {
+    color: #FD5108; /* 브랜드 오렌지 색상으로 변경 */
+  }
+
+  .underline-hover::before {
+    content: '';
+    position: absolute;
+    bottom: -12px; /* 헤더 하단 보더라인에 맞춰 조정 */
+    left: 50%;
+    width: 90%;
+    height: 3px;
+    background-color: #FD5108; /* 브랜드 오렌지 색상 */
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .underline-hover:hover::before,
+  .underline-hover.active::before {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .underline-hover.active {
+    color: #FD5108; /* 활성화된 텍스트도 브랜드 오렌지 색상으로 */
+  }
+}
+
+
