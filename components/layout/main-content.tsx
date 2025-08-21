@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useSidebar } from '../../frontend/config/sidebar-context';
+import Image from 'next/image';
 
 interface MainContentProps {
   children: React.ReactNode;
@@ -25,14 +26,12 @@ export default function MainContent({ children }: MainContentProps) {
       <footer className="border-t border-gray-300 py-6 px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8">
-                <img src="/images/logo_v2.png" alt="Logo" className="w-full h-full object-contain" />
-              </div>
+             
               <span className="text-sm text-gray-600">© 2024 책무관리시스템. All rights reserved.</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-gray-500">
               <span>문의: support@example.com</span>
-              <span>전화: 02-1234-5678</span>
+              
             </div>
           </div>
       </footer>

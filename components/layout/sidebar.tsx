@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useMemo, useEffect } from "react"
+import React, { useState, useMemo, useEffect, useCallback, memo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, ChevronRight, ChevronLeft, LayoutDashboard, Users, FileText, Settings, ClipboardList } from 'lucide-react'
@@ -21,30 +21,20 @@ interface NavItem {
   subItems?: NavSubItem[]
 }
 
-export default function ImprovedSidebar() {
+// 사이드바 컴포넌트를 React.memo로 메모이제이션
+const ImprovedSidebar = memo(function ImprovedSidebar() {
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const { isSidebarOpen, toggleSidebar } = useSidebar()
-  const pathname = usePathname()
-
-  // 디버깅: 현재 경로와 상태 확인
-  console.log('Sidebar - Current pathname:', pathname)
+  
+  // 디버깅: 현재 상태 확인
   console.log('Sidebar - Expanded items:', expandedItems)
 
-  // 링크 클릭 핸들러 추가
-  const handleLinkClick = (path: string, name: string) => {
+  // 링크 클릭 핸들러를 useCallback으로 최적화
+  const handleLinkClick = useCallback((path: string, name: string) => {
     console.log('Sidebar - Link clicked:', path, name)
-    // 링크 클릭 시 해당 메뉴 자동 확장
-    if (path.includes('/')) {
-      const pathParts = path.split('/').filter(Boolean)
-      if (pathParts.length > 1) {
-        const parentMenu = pathParts[0]
-        const parentName = navItems.find(item => item.path.includes(parentMenu))?.name
-        if (parentName && !expandedItems.includes(parentName)) {
-          setExpandedItems(prev => [...prev, parentName])
-        }
-      }
-    }
-  }
+    // 링크 클릭 시 사이드바 상태는 변경하지 않음
+    // 사이드바는 toggleSidebar 버튼으로만 제어
+  }, [])
 
   // navItems를 useMemo로 최적화하여 무한루프 방지
   const navItems = useMemo((): NavItem[] => [
@@ -68,7 +58,7 @@ export default function ImprovedSidebar() {
     },
     {
       name: "관리조치Master",
-      path: "/management-action",
+      path: "/management-action/executive",
       icon: ClipboardList,
       subItems: [
         { 
@@ -109,80 +99,41 @@ export default function ImprovedSidebar() {
       icon: Settings,
       subItems: [
         { name: "책무 이행점검 Dashboard", path: "/responsibility-check/dashboard" },
-      
+       
       ]
     },
   ], [])
 
-  // 현재 경로에 따라 자동으로 메뉴 확장
-  useEffect(() => {
-    if (!pathname) return
-    
-    const pathParts = pathname.split('/').filter(Boolean)
-    if (pathParts.length === 0) return
-    
-    // 루트 경로인 경우
-    if (pathname === '/') return
-    
-    // 메인 메뉴 찾기
-    const mainMenu = navItems.find(item => {
-      // 정확한 경로 매칭
-      if (item.path === pathname) return true
-      // 하위 경로인지 확인
-      if (pathname.startsWith(item.path + '/')) return true
-      // 루트 경로가 아닌 경우 pathname이 item.path로 시작하는지 확인
-      if (item.path !== '/' && pathname.startsWith(item.path)) return true
-      return false
-    })
-    
-    if (mainMenu) {
-      // 메인 메뉴 자동 확장
-      if (!expandedItems.includes(mainMenu.name)) {
-        setExpandedItems(prev => [...prev, mainMenu.name])
+  // 각 메뉴의 확장 상태를 useMemo로 관리
+  const expandedStates = useMemo(() => {
+    const states: Record<string, boolean> = {}
+    navItems.forEach(item => {
+      if (item.subItems && item.subItems.length > 0) {
+        states[item.name] = expandedItems.includes(item.name)
       }
-    }
-  }, [pathname])
+    })
+    return states
+  }, [expandedItems, navItems])
 
-  const toggleExpanded = (itemName: string) => {
-    setExpandedItems(prev =>
-      prev.includes(itemName)
-        ? prev.filter(item => item !== itemName)
-        : [...prev, itemName]
-    )
-  }
+  // 메뉴 확장/축소 토글 함수를 useCallback으로 최적화
+  const toggleMenu = useCallback((itemName: string) => {
+    setExpandedItems(prev => {
+      const isCurrentlyExpanded = prev.includes(itemName)
+      if (isCurrentlyExpanded) {
+        return prev.filter(item => item !== itemName)
+      } else {
+        return [...prev, itemName]
+      }
+    })
+  }, [])
 
-  // 경로가 활성 상태인지 확인하는 함수
-  const isPathActive = (path: string) => {
-    if (path === '/') return pathname === '/'
-    return pathname === path || pathname.startsWith(path + '/')
-  }
-
-  // 서브아이템 렌더링 함수
-  const renderSubItems = (subItems: NavSubItem[], parentName: string) => {
-    return (
-      <div className="mt-1 space-y-1 ml-4">
-        {subItems.map((subItem) => {
-          const isActive = isPathActive(subItem.path)
-
-          return (
-            <div key={subItem.name}>
-              <Link
-                href={subItem.path}
-                onClick={() => handleLinkClick(subItem.path, subItem.name)}
-                className={cn(
-                  "block w-full text-left p-1.5 rounded-lg text-sm transition-all duration-200 relative",
-                  'text-slate-600 hover:text-brand-500 hover:bg-gray-100 pl-4',
-                  isActive && 'bg-brand-500/10 text-brand-500 font-semibold'
-                )}
-              >
-                <div className="whitespace-nowrap">{subItem.name}</div>
-              </Link>
-            </div>
-          )
-        })}
-      </div>
-    )
-  }
+  // 경로가 활성 상태인지 확인하는 함수를 useCallback으로 최적화 - pathname 의존성 제거
+  const isPathActive = useCallback((path: string) => {
+    // pathname을 직접 참조하지 않고 window.location.pathname 사용
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/'
+    if (path === '/') return currentPath === '/'
+    return currentPath === path || currentPath.startsWith(path + '/')
+  }, [])
 
   return (
     <div className={cn(
@@ -192,8 +143,12 @@ export default function ImprovedSidebar() {
       
       {/* Toggle Button */}
       <button
-        onClick={toggleSidebar}
-        className="absolute -right-4 top-4 w-8 h-8 bg-gray-50 hover:bg-gray-100 rounded-md hover:shadow-lg transition-all duration-200 flex items-center justify-center group"
+        onClick={() => {
+          console.log('Toggle button clicked! Current state:', isSidebarOpen)
+          toggleSidebar()
+        }}
+        className="absolute -right-4 top-4 w-8 h-8 bg-white hover:bg-gray-100 rounded-md hover:shadow-lg transition-all duration-200 flex items-center justify-center group border border-gray-200 z-10"
+        type="button"
       >
         {isSidebarOpen ? (
           <ChevronLeft className="w-4 h-4 text-slate-700 group-hover:text-brand-500 transition-all duration-200" />
@@ -207,7 +162,7 @@ export default function ImprovedSidebar() {
         <ul className="space-y-1">
           {navItems.map((item) => {
             const hasSubItems = item.subItems && item.subItems.length > 0
-            const isExpanded = expandedItems.includes(item.name)
+            const isExpanded = expandedStates[item.name]
             const isActive = isPathActive(item.path)
 
             return (
@@ -216,7 +171,7 @@ export default function ImprovedSidebar() {
                   <div>
                     {/* Main Menu Item */}
                     <button
-                      onClick={() => toggleExpanded(item.name)}
+                      onClick={() => toggleMenu(item.name)}
                       className={cn(
                         "w-full flex items-center justify-between p-2 rounded-xl text-left transition-all duration-200 group",
                         'text-slate-700 hover:text-brand-500 hover:bg-gray-100',
@@ -256,7 +211,26 @@ export default function ImprovedSidebar() {
 
                     {/* Sub Menu Items */}
                     {isExpanded && isSidebarOpen && (
-                      renderSubItems(item.subItems!, item.name)
+                      <div className="mt-1 space-y-1 ml-4">
+                        {item.subItems!.map((subItem) => {
+                          const isActive = isPathActive(subItem.path)
+                          return (
+                            <div key={subItem.name}>
+                              <Link
+                                href={subItem.path}
+                                onClick={() => handleLinkClick(subItem.path, subItem.name)}
+                                className={cn(
+                                  "block w-full text-left p-1.5 rounded-lg text-sm transition-all duration-200 relative",
+                                  'text-slate-600 hover:text-brand-500 hover:bg-gray-100 pl-4',
+                                  isActive && 'bg-brand-500/10 text-brand-500 font-semibold'
+                                )}
+                              >
+                                <div className="whitespace-nowrap">{subItem.name}</div>
+                              </Link>
+                            </div>
+                          )
+                        })}
+                      </div>
                     )}
                   </div>
                 ) : (
@@ -300,4 +274,6 @@ export default function ImprovedSidebar() {
       </nav>
     </div>
   )
-}
+})
+
+export default ImprovedSidebar

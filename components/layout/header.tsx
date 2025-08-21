@@ -1,26 +1,30 @@
 "use client"
 
 import { Bell, User, LogIn } from "lucide-react"
+import Link from "next/link"
 import Image from 'next/image'
-import "@/globals.css";
+import "@/app/globals.css";
 
 export default function MainHeader() {
   return (
     <header className="border-b-2 border-brand-400 backdrop-blur-sm px-7 flex items-center justify-between z-20 h-[60px]">
+     
+     <Link href="/" className="hover:opacity-80 transition-opacity">
       {/* 왼쪽 영역 */}
       <div className="flex items-center gap-3">
-        <div >
-           <Image
-          src="/images/logo_orange.png"
-          alt="Logo"
-          width={65}
-          height={55}
-        />
-        </div>
+        
+          <Image
+            src="/images/logo_orange.png"
+            alt="Logo"
+            width={65}
+            height={55}
+          />
+       
        
         <h1 className="text-xl  font-bold pt-1">책무관리시스템</h1>
+         
       </div>
-
+</Link>
       {/* 오른쪽 영역 - 아이콘들 */}
       <div className="flex items-center gap-4 text-base font-semibold pt-1 text-gray-700">
         {/* 로그인 아이콘 */}
