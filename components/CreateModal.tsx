@@ -86,7 +86,7 @@ export default function CreateModal<T extends Record<string, any>>({
         {/* 헤더 */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
-            새 {tableName} 추가
+            추가하기
           </h2>
           <button
             onClick={handleClose}
@@ -183,7 +183,7 @@ export default function CreateModal<T extends Record<string, any>>({
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  추가
+                  저장
                 </>
               )}
             </button>

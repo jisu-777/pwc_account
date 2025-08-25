@@ -118,6 +118,84 @@ export type Database = {
           },
         ]
       }
+      executive_real: {
+        Row: {
+          contact: string | null
+          division: string | null
+          duties: string | null
+          email: string | null
+          emp_no: string | null
+          id: number
+          name: string | null
+          position: string | null
+          search: string | null
+          title: string
+        }
+        Insert: {
+          contact?: string | null
+          division?: string | null
+          duties?: string | null
+          email?: string | null
+          emp_no?: string | null
+          id?: number
+          name?: string | null
+          position?: string | null
+          search?: string | null
+          title: string
+        }
+        Update: {
+          contact?: string | null
+          division?: string | null
+          duties?: string | null
+          email?: string | null
+          emp_no?: string | null
+          id?: number
+          name?: string | null
+          position?: string | null
+          search?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      executives_encols: {
+        Row: {
+          direct_org_lv2_code: string | null
+          direct_org_lv2_name: string | null
+          id: number
+          org_lv1_code: string
+          org_lv1_name: string | null
+          org_lv2_code: string | null
+          org_lv2_name: string | null
+          register_date: string | null
+          registrant: string | null
+          search: string | null
+        }
+        Insert: {
+          direct_org_lv2_code?: string | null
+          direct_org_lv2_name?: string | null
+          id?: number
+          org_lv1_code: string
+          org_lv1_name?: string | null
+          org_lv2_code?: string | null
+          org_lv2_name?: string | null
+          register_date?: string | null
+          registrant?: string | null
+          search?: string | null
+        }
+        Update: {
+          direct_org_lv2_code?: string | null
+          direct_org_lv2_name?: string | null
+          id?: number
+          org_lv1_code?: string
+          org_lv1_name?: string | null
+          org_lv2_code?: string | null
+          org_lv2_name?: string | null
+          register_date?: string | null
+          registrant?: string | null
+          search?: string | null
+        }
+        Relationships: []
+      }
       feeds: {
         Row: {
           active: boolean | null
@@ -336,6 +414,36 @@ export type Database = {
         }
         Relationships: []
       }
+      real_excutive: {
+        Row: {
+          duty: string
+          duty_code: string | null
+          duty_name: string | null
+          id: number
+          search: string | null
+          sub_duty_code: string | null
+          sub_duty_desc: string | null
+        }
+        Insert: {
+          duty: string
+          duty_code?: string | null
+          duty_name?: string | null
+          id?: number
+          search?: string | null
+          sub_duty_code?: string | null
+          sub_duty_desc?: string | null
+        }
+        Update: {
+          duty?: string
+          duty_code?: string | null
+          duty_name?: string | null
+          id?: number
+          search?: string | null
+          sub_duty_code?: string | null
+          sub_duty_desc?: string | null
+        }
+        Relationships: []
+      }
       responsibility_list_encols: {
         Row: {
           control_action: string | null
@@ -393,6 +501,87 @@ export type Database = {
           id?: string
           name?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      status: {
+        Row: {
+          completed_at: string | null
+          control_title: string | null
+          created_at: string | null
+          department: string
+          due_date: string | null
+          evidence_url: string | null
+          id: number
+          note: string | null
+          owner_name: string | null
+          progress_percent: string | null
+          search: string | null
+          start_date: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          control_title?: string | null
+          created_at?: string | null
+          department: string
+          due_date?: string | null
+          evidence_url?: string | null
+          id?: number
+          note?: string | null
+          owner_name?: string | null
+          progress_percent?: string | null
+          search?: string | null
+          start_date?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          control_title?: string | null
+          created_at?: string | null
+          department?: string
+          due_date?: string | null
+          evidence_url?: string | null
+          id?: number
+          note?: string | null
+          owner_name?: string | null
+          progress_percent?: string | null
+          search?: string | null
+          start_date?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      task_list: {
+        Row: {
+          division: string | null
+          duty_code: string | null
+          duty_name: string | null
+          id: number
+          search: string | null
+          sub_duty_code: string | null
+          sub_duty_desc: string | null
+        }
+        Insert: {
+          division?: string | null
+          duty_code?: string | null
+          duty_name?: string | null
+          id?: number
+          search?: string | null
+          sub_duty_code?: string | null
+          sub_duty_desc?: string | null
+        }
+        Update: {
+          division?: string | null
+          duty_code?: string | null
+          duty_name?: string | null
+          id?: number
+          search?: string | null
+          sub_duty_code?: string | null
+          sub_duty_desc?: string | null
         }
         Relationships: []
       }

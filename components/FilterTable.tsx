@@ -7,7 +7,7 @@ import {
   updateTableData, 
   deleteTableData 
 } from "@/app/actions/table";
-import { Settings, Edit, Trash2, Save, X, Plus } from "lucide-react";
+import { Settings, Edit, Trash2, Save, X, Plus, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import CreateModal from "./CreateModal";
 
@@ -55,15 +55,30 @@ function getCellClass(key: string, align?: 'left' | 'center' | 'right') {
 // 셀 내용 렌더링 함수
 function renderCellContent(value: any) {
   if (value === null || value === undefined) return '-';
-  if (typeof value === 'boolean') return value ? '예' : '아니오';
-  if (typeof value === 'string' && value.includes('T')) {
-    // ISO 날짜 문자열인 경우
+  if (typeof value === 'boolean') {
+    return (
+      <input
+        type="checkbox"
+        checked={value}
+        readOnly
+        className="h-3 w-3 text-[#374151] font-bold cursor-default"
+      />
+    );
+  }
+  
+  // 실제 ISO 날짜 형식인지 더 정확하게 확인
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
     try {
-      return new Date(value).toLocaleDateString('ko-KR');
+      const date = new Date(value);
+      // 유효한 날짜인지 확인
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString('ko-KR');
+      }
     } catch {
-      return value;
+      // 날짜 변환 실패 시 원본 값 반환
     }
   }
+  
   return String(value);
 }
 
@@ -83,6 +98,7 @@ export default function FilterTable<T extends Record<string, any>>({
   const [editingRow, setEditingRow] = useState<number | null>(null);
   const [editData, setEditData] = useState<Partial<T>>({});
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false); // 모달 상태 추가
+  const [currentPage, setCurrentPage] = useState(1); // 현재 페이지
   const queryClient = useQueryClient();
 
   // 데이터 조회 쿼리 - searchTerm 사용
@@ -156,6 +172,14 @@ export default function FilterTable<T extends Record<string, any>>({
   // 편집 모드 시작
   const handleEdit = (row: T) => {
     console.log('편집 모드 시작:', row);
+    console.log('row.id 타입과 값:', typeof row.id, row.id);
+    
+    if (typeof row.id !== 'number') {
+      console.error('row.id가 숫자가 아닙니다:', row.id);
+      alert('행 ID가 유효하지 않습니다.');
+      return;
+    }
+    
     setEditingRow(row.id);
     setEditData({ ...row });
   };
@@ -218,6 +242,24 @@ export default function FilterTable<T extends Record<string, any>>({
     }
   };
 
+  // 검색 초기화 함수
+  const handleReset = () => {
+    setSearchInput(""); // 검색 입력창 초기화
+    setSearchTerm(""); // 실제 검색어 초기화
+    setCurrentPage(1); // 페이지를 1로 초기화
+  };
+
+  // 페이지 변경 함수
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  // 페이지네이션 계산
+  const totalPages = Math.ceil((dataQuery.data?.length || 0) / 10);
+  const startIndex = (currentPage - 1) * 10;
+  const endIndex = startIndex + 10;
+  const currentData = (dataQuery.data || []).slice(startIndex, endIndex);
+
   if (dataQuery.isLoading) {
     return (
       <div className="flex justify-center items-center h-32">
@@ -248,35 +290,46 @@ export default function FilterTable<T extends Record<string, any>>({
   // 디버깅: 데이터 구조 확인
   console.log(`테이블 ${tableName} 데이터:`, data);
   if (data.length > 0) {
-    const firstRow = data[0];
+    const firstRow = data[0] as Record<string, any>;
     console.log('첫 번째 행 데이터:', firstRow);
-    console.log('첫 번째 행의 모든 키:', Object.keys(firstRow as Record<string, any>));
+    console.log('첫 번째 행의 모든 키:', Object.keys(firstRow));
+    console.log('첫 번째 행의 id 값과 타입:', firstRow.id, typeof firstRow.id);
   }
 
   return (
     <div className={`space-y-4 ${className}`}>
       {/* 검색 및 생성 버튼 */}
-      <div className="flex gap-4 items-center">
-        <div className="flex-1">
+      <div className="flex justify-between items-center px-4 py-4 bg-[#f5f6f4]  ">
+        <div className="flex items-center gap-2 border-r-2 border-gray-300 pr-4">
+        <div className="flex-1 ">
           <input
             type="text"
             placeholder="검색..."
             value={searchInput}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+            className="w-full px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent "
           />
         </div>
         <button
           onClick={handleSearch}
-          className="px-4 py-2 bg-brand-500 text-white rounded-md hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-1 bg-[#e8e9e7] text-[#374151] rounded-md hover:bg-[#d1d3d0] disabled:opacity-50 disabled:cursor-not-allowed font-medium"
         >
           검색
         </button>
         <button
+          onClick={handleReset}
+          className="px-4 py-1 bg-[#e8e9e7] text-[#374151] rounded-md hover:bg-[#d1d3d0] flex items-center gap-2 font-medium"
+          title="초기화"
+        >
+          
+          초기화
+        </button>
+        </div>
+        <button
           onClick={handleCreate}
           disabled={createMutation.isPending}
-          className="px-4 py-2 bg-brand-500 text-white rounded-md hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-1 bg-white text-[#374151] border-2 border-[#e3e4e4] rounded-md hover:bg-[#d1d3d0] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
           {createButtonLabel}
@@ -284,10 +337,13 @@ export default function FilterTable<T extends Record<string, any>>({
       </div>
 
       {/* 테이블 */}
-      <div className="w-full overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="w-full overflow-x-auto border-b border-gray-500">
         <table className="min-w-full">
           <thead className="bg-[#F6F6F5]">
             <tr>
+              <th className="px-2 py-1.5 text-slate-800 font-medium text-base border-b border-b-brandGrey-300 border-t-2 border-t-brand-500 text-center w-16">
+                No.
+              </th>
               {columns.map((c) => (
                 <th
                   key={String(c.key)}
@@ -302,22 +358,25 @@ export default function FilterTable<T extends Record<string, any>>({
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200 text-sm">
-            {data.length === 0 ? (
+            {currentData.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length + 1}
+                  colSpan={columns.length + 2}
                   className="px-2 py-4 text-center text-gray-500"
                 >
                   데이터가 없습니다.
                 </td>
               </tr>
             ) : (
-              (data as T[]).map((row: T, i: number) => (
+              (currentData as T[]).map((row: T, i: number) => (
                 <tr 
                   key={`row-${i}`} 
                   className="hover:bg-brand-400/10 relative group"
                   onClick={() => onRowClick?.(row)}
                 >
+                  <td className="px-2 py-1 text-center text-gray-600 font-medium">
+                    {startIndex + i + 1}
+                  </td>
                   {columns.map((c, cellIndex) => (
                     <td 
                       key={`${i}-${String(c.key)}`} 
@@ -325,7 +384,7 @@ export default function FilterTable<T extends Record<string, any>>({
                         cellIndex === 0 ? 'relative' : ''
                       } whitespace-nowrap`}
                     >
-                      {editingRow === row.id && c.editable ? (
+                      {editingRow === (row.id as number) && c.editable ? (
                         // 편집 모드
                         <div className="flex items-center gap-2">
                           {c.type === 'checkbox' ? (
@@ -333,7 +392,7 @@ export default function FilterTable<T extends Record<string, any>>({
                               type="checkbox"
                               checked={editData[c.key] || false}
                               onChange={(e) => handleEditChange(c.key, e.target.checked)}
-                              className="h-4 w-4"
+                              className="h-3 w-3 text-[#374151] font-bold"
                             />
                           ) : c.type === 'select' && c.options ? (
                             <select
@@ -367,49 +426,49 @@ export default function FilterTable<T extends Record<string, any>>({
                     </td>
                   ))}
                   <td className="px-3 py-1.5 text-center">
-                    {editingRow === row.id ? (
+                    {editingRow === (row.id as number) ? (
                       <div className="flex gap-2 justify-center">
                         <button
                           onClick={handleSave}
                           disabled={updateMutation.isPending}
-                          className="p-1 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 transition-colors"
+                          className="p-1 text-green-600 hover:text-green-700 disabled:opacity-50 transition-colors"
                           title={updateMutation.isPending ? "저장 중..." : "저장"}
                         >
                           {updateMutation.isPending ? (
                             <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mx-auto"></div>
                           ) : (
-                            <Save className="w-3 h-3" />
+                            <Save className="w-4 h-4" />
                           )}
                         </button>
                         <button
                           onClick={handleCancel}
-                          className="p-1 bg-gray-500 text-white rounded hover:bg-gray-600"
+                          className="p-1 text-gray-600 hover:text-gray-700"
                           title="취소"
                         >
-                          <X className="w-3 h-3" />
+                                                     <X className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
                       <div className="flex gap-2 justify-center">
                         <button
                           onClick={() => handleEdit(row)}
-                          className="p-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                          className="p-1 text-blue-600 hover:text-blue-700"
                           title="편집"
                         >
-                          <Edit className="w-3 h-3" />
+                                                     <Edit className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => handleDelete(row.id)}
-                          disabled={deleteMutation.isPending}
-                          className="p-1 bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50"
-                          title="삭제"
-                        >
-                          {deleteMutation.isPending ? (
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mx-auto"></div>
-                          ) : (
-                            <Trash2 className="w-3 h-3" />
-                          )}
-                        </button>
+                                                 <button
+                           onClick={() => handleDelete(row.id)}
+                           disabled={deleteMutation.isPending}
+                           className="p-1 text-red-600 hover:text-red-700 disabled:opacity-50"
+                           title="삭제"
+                         >
+                           {deleteMutation.isPending ? (
+                             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mx-auto"></div>
+                           ) : (
+                             <Trash2 className="w-4 h-4" />
+                           )}
+                         </button>
                       </div>
                     )}
                   </td>
@@ -419,6 +478,59 @@ export default function FilterTable<T extends Record<string, any>>({
           </tbody>
         </table>
       </div>
+
+             {/* 페이지네이션 */}
+       {totalPages > 1 && (
+         <div className="flex justify-center items-center gap-2 mt-4">
+           {/* 이전 버튼 */}
+           <button
+             onClick={() => handlePageChange(currentPage - 1)}
+             disabled={currentPage === 1}
+             className="p-2 text-gray-600 hover:text-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+           >
+             <ChevronLeft className="w-5 h-5" />
+           </button>
+
+           {/* 페이지 번호들 */}
+           <div className="flex gap-1">
+             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+               let pageNum;
+               if (totalPages <= 5) {
+                 pageNum = i + 1;
+               } else if (currentPage <= 3) {
+                 pageNum = i + 1;
+               } else if (currentPage >= totalPages - 2) {
+                 pageNum = totalPages - 4 + i;
+               } else {
+                 pageNum = currentPage - 2 + i;
+               }
+               
+               return (
+                 <button
+                   key={pageNum}
+                   onClick={() => handlePageChange(pageNum)}
+                   className={`px-3 py-2 text-sm font-medium transition-colors ${
+                     currentPage === pageNum
+                       ? 'text-brand-500 border-b-2 border-brand-500'
+                       : 'text-gray-600 hover:text-gray-800'
+                   }`}
+                 >
+                   {pageNum}
+                 </button>
+               );
+             })}
+           </div>
+
+           {/* 다음 버튼 */}
+           <button
+             onClick={() => handlePageChange(currentPage + 1)}
+             disabled={currentPage === totalPages}
+             className="p-2 text-gray-600 hover:text-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+           >
+             <ChevronRight className="w-5 h-5" />
+           </button>
+         </div>
+       )}
 
       {/* CreateModal 추가 */}
       <CreateModal<T>

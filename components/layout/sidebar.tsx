@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback, memo } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, ChevronRight, ChevronLeft, LayoutDashboard, Users, FileText, Settings, ClipboardList } from 'lucide-react'
+import { ChevronDown, ChevronRight, ChevronLeft, LayoutDashboard, Users, FileText, Settings, ClipboardList, User } from 'lucide-react'
 import { cn } from "../../lib/utils"
 import { useSidebar } from "../../frontend/config/sidebar-context"
 
@@ -39,21 +39,23 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
   // navItems를 useMemo로 최적화하여 무한루프 방지
   const navItems = useMemo((): NavItem[] => [
     {
-      name: "대시보드",
-      path: "/dashboard",
+      name: "Dashboard",
+      path: "/",
       icon: LayoutDashboard,
       subItems: [
-        { name: "책무Master조회", path: "/responsibility-structure/master/master_search" },]
+        { name: "Dashboard", path: "/" },]
     },
     {
       name: "책무구조 Master",
-      path: "/responsibility-structure",
+      path: "/master",
       icon: Users,
       subItems: [
-        { name: "책무Master조회", path: "/responsibility-structure/master/master_search" },
-        { name: "책무Master관리", path: "/responsibility-structure/master/master_management" },
-        { name: "임원관리|Master", path: "/responsibility-structure/executive-master" },
-        { name: "조직관리|Master", path: "/responsibility-structure/organization-master" },
+        { name: "책무 Master", path: "/master/department" },
+        { name: "임원 Master", path: "/master/executive" },
+          { name: "임원 상세", path: "/master/executive_detail" },
+
+        { name: "조직 Master", path: "/master/organization" },
+        
       ]
     },
     {
@@ -98,9 +100,9 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
       path: "/ai-effectiveness",
       icon: Settings,
       subItems: [
-        { name: "책무 이행점검 Dashboard", path: "/responsibility-check/dashboard" },
+        { name: "AI 실효성 점검", path: "/ai-effectiveness/" },
        
-      ]
+      ] 
     },
   ], [])
 
@@ -147,7 +149,7 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
           console.log('Toggle button clicked! Current state:', isSidebarOpen)
           toggleSidebar()
         }}
-        className="absolute -right-4 top-4 w-8 h-8 bg-white hover:bg-gray-100 rounded-md hover:shadow-lg transition-all duration-200 flex items-center justify-center group border border-gray-200 z-10"
+        className="absolute -right-6 top-4 w-8 h-8 bg-[#F6F6F6] hover:bg-[#F6F6F6] rounded-md transition-all duration-200 flex items-center justify-center group z-0"
         type="button"
       >
         {isSidebarOpen ? (
@@ -174,25 +176,24 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
                       onClick={() => toggleMenu(item.name)}
                       className={cn(
                         "w-full flex items-center justify-between p-2 rounded-xl text-left transition-all duration-200 group",
-                        'text-slate-700 hover:text-brand-500 hover:bg-gray-100',
-                        isActive && 'bg-brand-500/10 text-brand-500 font-semibold'
+                        'text-slate-700 hover:text-brand-500',
+                        isActive && 'text-brand-500 font-semibold'
                       )}
                       title={!isSidebarOpen ? item.name : undefined}
                     >
-                      <div className={cn(
-                        "flex items-center transition-all duration-200",
-                        !isSidebarOpen ? 'justify-center' : 'gap-2'
-                      )}>
-                        <div className={cn(
-                          "flex items-center justify-center rounded-lg transition-all duration-200",
-                          !isSidebarOpen ? "w-8 h-8" : "w-6 h-6",
-                          "text-slate-600 group-hover:text-brand-500",
-                          isActive && "bg-brand-500/20"
+                                              <div className={cn(
+                          "flex items-center transition-all duration-200",
+                          !isSidebarOpen ? 'justify-center' : 'gap-2'
                         )}>
-                          {React.createElement(item.icon, { 
-                            className: !isSidebarOpen ? "w-5 h-5" : "w-3.5 h-3.5" 
-                          })}
-                        </div>
+                          <div className={cn(
+                            "flex items-center justify-center rounded-lg transition-all duration-200",
+                            !isSidebarOpen ? "w-8 h-8 -ml-1" : "w-8 h-8",
+                            "text-slate-600 group-hover:text-brand-500"
+                          )}>
+                            {React.createElement(item.icon, { 
+                              className: !isSidebarOpen ? "w-5 h-5" : "w-5 h-5" 
+                            })}
+                          </div>
                         {isSidebarOpen && (
                           <span className="text-base font-semibold whitespace-nowrap">
                             {item.name}
@@ -221,8 +222,8 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
                                 onClick={() => handleLinkClick(subItem.path, subItem.name)}
                                 className={cn(
                                   "block w-full text-left p-1.5 rounded-lg text-sm transition-all duration-200 relative",
-                                  'text-slate-600 hover:text-brand-500 hover:bg-gray-100 pl-4',
-                                  isActive && 'bg-brand-500/10 text-brand-500 font-semibold'
+                                  'text-slate-600 hover:text-brand-500 pl-4',
+                                  isActive && 'text-brand-500 font-semibold'
                                 )}
                               >
                                 <div className="whitespace-nowrap">{subItem.name}</div>
@@ -240,8 +241,8 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
                     onClick={() => handleLinkClick(item.path, item.name)}
                     className={cn(
                       "block w-full text-left p-2 rounded-xl transition-all duration-200 group",
-                      'text-slate-700 hover:text-brand-500 hover:bg-gray-100',
-                      isActive && 'bg-brand-500/10 text-brand-500 font-semibold'
+                      'text-slate-700 hover:text-brand-500',
+                      isActive && 'text-brand-500 font-semibold'
                     )}
                     title={!isSidebarOpen ? item.name : undefined}
                   >
@@ -251,9 +252,8 @@ const ImprovedSidebar = memo(function ImprovedSidebar() {
                     )}>
                       <div className={cn(
                         "flex items-center justify-center rounded-lg transition-all duration-200",
-                        !isSidebarOpen ? "w-8 h-8" : "w-6 h-6",
-                        "text-slate-600 group-hover:text-brand-500",
-                        isActive && "bg-brand-500/20"
+                        !isSidebarOpen ? "w-8 h-8 -ml-1" : "w-6 h-6",
+                        "text-slate-600 group-hover:text-brand-500"
                       )}>
                         {React.createElement(item.icon, { 
                           className: !isSidebarOpen ? "w-5 h-5" : "w-3.5 h-3.5" 

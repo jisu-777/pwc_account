@@ -25,11 +25,12 @@ const todoColumns: TableColumn<Todo>[] = [
     editable: true,
     type: 'checkbox',
     render: (value: boolean) => (
-      <span className={`px-2 py-1 rounded text-xs ${
-        value ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-      }`}>
-        {value ? '완료' : '미완료'}
-      </span>
+      <input
+        type="checkbox"
+        checked={value}
+        readOnly
+        className={`h-3 w-3 text-[#374151] font-bold cursor-default`}
+      />
     )
   },
   {
